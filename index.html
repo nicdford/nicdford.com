@@ -1,0 +1,832 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Nic Ford — Frontend Engineer</title>
+    <meta name="description" content="Nic Ford — self-taught frontend engineer in Boise, Idaho. React, TypeScript, design systems." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600&family=JetBrains+Mono:wght@300;400;500&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      (() => {
+        const stored = localStorage.getItem("theme");
+        const sysDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+        const theme = stored || (sysDark ? "ink" : "paper");
+        document.documentElement.setAttribute("data-theme", theme);
+      })();
+    </script>
+    <style>
+      :root {
+        --paper: oklch(0.985 0.003 250);
+        --paper-2: oklch(0.965 0.004 250);
+        --paper-3: oklch(0.93 0.005 250);
+        --ink: oklch(0.18 0.012 250);
+        --ink-2: oklch(0.46 0.010 250);
+        --ink-3: oklch(0.66 0.008 250);
+        --rule: oklch(0.18 0.012 250 / 0.12);
+        --rule-strong: oklch(0.18 0.012 250 / 0.85);
+        --accent: oklch(0.55 0.13 240);
+        --accent-ink: oklch(0.985 0.003 250);
+        --grid-gap: clamp(20px, 2vw, 32px);
+        --pad-x: clamp(24px, 5vw, 96px);
+        --pad-y: clamp(40px, 6vw, 96px);
+        --display: "Space Grotesk", "Helvetica Neue", Arial, sans-serif;
+        --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+        color-scheme: light;
+      }
+      [data-theme="ink"] {
+        --paper: oklch(0.21 0.010 250);
+        --paper-2: oklch(0.24 0.010 250);
+        --paper-3: oklch(0.28 0.010 250);
+        --ink: oklch(0.96 0.005 250);
+        --ink-2: oklch(0.74 0.008 250);
+        --ink-3: oklch(0.52 0.010 250);
+        --rule: oklch(0.96 0.005 250 / 0.16);
+        --rule-strong: oklch(0.96 0.005 250 / 0.85);
+        --accent-ink: oklch(0.21 0.010 250);
+        color-scheme: dark;
+      }
+
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      html { background: var(--paper); color: var(--ink); }
+      body {
+        font-family: var(--display);
+        font-size: 16px;
+        line-height: 1.45;
+        background: var(--paper);
+        color: var(--ink);
+        -webkit-font-smoothing: antialiased;
+        text-rendering: optimizeLegibility;
+        font-feature-settings: "ss01", "ss02";
+      }
+
+      ::selection { background: var(--accent); color: var(--accent-ink); }
+
+      a { color: inherit; text-decoration: none; }
+      button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+
+      .page { min-height: 100vh; position: relative; }
+
+      /* ── Top bar ───────────────────────────────────────────────── */
+      .topbar {
+        position: sticky; top: 0; z-index: 50;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 16px var(--pad-x);
+        background: color-mix(in oklab, var(--paper) 92%, transparent);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border-bottom: 1px solid var(--rule);
+        font-family: var(--mono);
+        font-size: 11.5px;
+      }
+      .topbar .brand {
+        font-weight: 400;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--ink);
+      }
+      .topbar .brand .sq {
+        display: inline-block;
+        width: 7px; height: 7px;
+        background: var(--ink);
+        margin-right: 12px;
+        vertical-align: 1px;
+      }
+      .topbar nav { display: flex; gap: 28px; }
+      .topbar nav a {
+        color: var(--ink-3);
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        transition: color 0.15s;
+      }
+      .topbar nav a:hover,
+      .topbar nav a.is-active { color: var(--ink); }
+      .topbar .right { display: flex; align-items: center; gap: 20px; }
+      .theme-toggle {
+        font-family: var(--mono);
+        font-size: 11.5px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--ink-3);
+        border: 1px solid var(--rule);
+        padding: 6px 10px;
+        line-height: 1;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: color 0.15s, border-color 0.15s;
+      }
+      .theme-toggle:hover { color: var(--ink); border-color: var(--rule-strong); }
+      .theme-toggle .glyph {
+        display: inline-block;
+        width: 7px; height: 7px;
+        background: var(--ink);
+      }
+      [data-theme="ink"] .theme-toggle .glyph { background: transparent; border: 1px solid var(--ink); }
+
+      /* ── Hero ──────────────────────────────────────────────────── */
+      .hero {
+        padding: clamp(36px, 7vw, 96px) var(--pad-x) clamp(36px, 5vw, 72px);
+        position: relative;
+      }
+      .display {
+        font-family: var(--display);
+        font-weight: 400;
+        letter-spacing: -0.04em;
+        line-height: 0.92;
+        font-size: clamp(56px, 12vw, 200px);
+        margin: 0;
+        color: var(--ink);
+      }
+      .display .row { display: block; }
+
+      .hero-foot {
+        margin-top: clamp(28px, 4vw, 56px);
+        display: grid;
+        grid-template-columns: 1.4fr 1fr;
+        gap: var(--grid-gap);
+        align-items: end;
+      }
+      .lede {
+        max-width: 56ch;
+        font-size: clamp(17px, 1.4vw, 20px);
+        line-height: 1.5;
+        color: var(--ink-2);
+        text-wrap: pretty;
+        font-weight: 400;
+        margin: 0;
+      }
+      .hero-side {
+        display: flex; flex-direction: column; gap: 10px;
+        font-family: var(--mono);
+        font-size: 12px;
+        color: var(--ink-2);
+        align-items: flex-end;
+        text-align: right;
+      }
+      .hero-side .big {
+        font-family: var(--display);
+        font-size: clamp(22px, 2.2vw, 28px);
+        font-weight: 400;
+        line-height: 1;
+        color: var(--ink);
+        letter-spacing: -0.02em;
+      }
+
+      .specimen {
+        margin-top: clamp(40px, 5vw, 80px);
+        border-top: 1px solid var(--rule);
+        border-bottom: 1px solid var(--rule);
+        padding: 18px 0;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: var(--grid-gap);
+        font-family: var(--mono);
+        font-size: 11px;
+        color: var(--ink-2);
+      }
+      .specimen .cell .k { color: var(--ink-3); letter-spacing: 0.1em; text-transform: uppercase; }
+      .specimen .cell .v { color: var(--ink); margin-top: 2px; }
+
+      /* ── Section ───────────────────────────────────────────────── */
+      .section {
+        border-top: 1px solid var(--rule);
+        padding: clamp(48px, 6vw, 96px) var(--pad-x);
+      }
+      .section-head {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        align-items: baseline;
+        gap: 24px;
+        margin-bottom: clamp(40px, 5vw, 72px);
+      }
+      .section-head .lhs { display: flex; align-items: baseline; gap: 24px; flex-wrap: wrap; }
+      .section-head h2 {
+        font-family: var(--display);
+        font-weight: 400;
+        font-size: clamp(24px, 3vw, 40px);
+        letter-spacing: -0.025em;
+        margin: 0;
+        line-height: 1;
+        color: var(--ink);
+      }
+      .section-head .num {
+        font-family: var(--mono);
+        font-size: 11px;
+        letter-spacing: 0.04em;
+        color: var(--ink-3);
+      }
+      .section-head .rhs {
+        color: var(--ink-3);
+        font-family: var(--mono);
+        font-size: 11px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      .eyebrow {
+        font-family: var(--mono);
+        font-size: 10.5px;
+        font-weight: 400;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--ink-3);
+      }
+      .eyebrow .dot { color: var(--accent); }
+
+      .grid12 {
+        display: grid;
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        gap: var(--grid-gap);
+        align-items: start;
+      }
+
+      .index-pitch {
+        font-size: clamp(20px, 2vw, 28px);
+        line-height: 1.35;
+        font-weight: 400;
+        margin: 0;
+        text-wrap: pretty;
+        max-width: 32ch;
+        grid-column: span 7;
+      }
+      .index-toc {
+        grid-column: span 5;
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        font-family: var(--mono);
+        font-size: 13px;
+        border-top: 1px solid var(--rule);
+      }
+      .index-toc li {
+        border-bottom: 1px solid var(--rule);
+        display: grid;
+        grid-template-columns: 40px 1fr auto;
+        padding: 12px 0;
+        align-items: baseline;
+        gap: 12px;
+      }
+      .index-toc .n { color: var(--ink-3); }
+      .index-toc .hint { color: var(--ink-3); }
+      .index-toc a { color: var(--ink); letter-spacing: 0.02em; }
+
+      /* ── Work rows ─────────────────────────────────────────────── */
+      .work-row {
+        display: grid;
+        grid-template-columns: 60px 1.6fr 1fr 1fr 1fr auto;
+        align-items: baseline;
+        gap: 16px;
+        padding: 18px 0;
+        border-top: 1px solid var(--rule);
+        cursor: pointer;
+        transition: background-color 0.18s ease, padding 0.18s ease;
+      }
+      .work-row .num {
+        font-family: var(--mono);
+        font-size: 11px;
+        letter-spacing: 0.04em;
+        color: var(--ink-3);
+      }
+      .work-row .role {
+        font-family: var(--display);
+        font-weight: 400;
+        font-size: clamp(18px, 1.8vw, 22px);
+        letter-spacing: -0.015em;
+        color: var(--ink);
+        line-height: 1.2;
+      }
+      .work-row .company {
+        font-family: var(--display);
+        font-weight: 400;
+        font-size: 14.5px;
+        color: var(--ink-2);
+      }
+      .work-row .span,
+      .work-row .place {
+        font-family: var(--mono);
+        font-size: 11px;
+        color: var(--ink-3);
+        letter-spacing: 0.02em;
+      }
+      .work-row .arrow {
+        font-family: var(--mono);
+        font-size: 13px;
+        color: var(--ink-3);
+        transition: transform 0.2s ease, color 0.2s ease;
+      }
+      .work-row:hover {
+        background: color-mix(in oklab, var(--ink) 4%, transparent);
+        padding-left: 12px;
+      }
+      .work-row.is-open .arrow { transform: rotate(90deg); color: var(--ink); }
+      .work-row.is-open .role { color: var(--ink); }
+
+      .work-detail {
+        overflow: hidden;
+        height: 0;
+        transition: height 0.32s cubic-bezier(.2,.7,.2,1);
+        border-bottom: 1px solid var(--rule);
+      }
+      .work-detail-inner {
+        padding: clamp(20px, 3vw, 32px) 16px clamp(28px, 3vw, 40px) 76px;
+        display: grid;
+        grid-template-columns: 1.4fr 1fr;
+        gap: var(--grid-gap);
+      }
+      .work-detail .body { font-size: 15px; line-height: 1.6; color: var(--ink-2); max-width: 64ch; }
+      .work-detail .side .label {
+        font-family: var(--mono);
+        font-size: 10px;
+        color: var(--ink-3);
+        text-transform: uppercase;
+        letter-spacing: 0.14em;
+        margin-bottom: 10px;
+      }
+      .work-detail .engagement { font-family: var(--mono); font-size: 12px; color: var(--ink); }
+      .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+      .chip {
+        font-family: var(--mono);
+        font-size: 11px;
+        padding: 4px 8px;
+        border: 1px solid var(--rule);
+        color: var(--ink-2);
+        line-height: 1;
+      }
+      .work-list > .work-row:last-of-type { /* keep border on last row */ }
+
+      /* ── Capabilities ──────────────────────────────────────────── */
+      .caps {
+        display: grid;
+        grid-template-columns: repeat(12, minmax(0,1fr));
+        gap: var(--grid-gap);
+      }
+      .cap-card {
+        grid-column: span 4;
+        border-top: 1px solid var(--rule-strong);
+        padding: clamp(18px, 1.8vw, 24px) 0 0;
+        display: flex; flex-direction: column; gap: 10px;
+        min-height: 180px;
+      }
+      .cap-card .glyph {
+        font-family: var(--mono);
+        font-size: 10.5px;
+        letter-spacing: 0.14em;
+        color: var(--ink-3);
+        text-transform: uppercase;
+      }
+      .cap-card h3 {
+        font-family: var(--display);
+        font-weight: 400;
+        font-size: 22px;
+        letter-spacing: -0.02em;
+        margin: 4px 0;
+        color: var(--ink);
+      }
+      .cap-card p { margin: 0; font-size: 14.5px; line-height: 1.55; color: var(--ink-2); max-width: 36ch; }
+      .cap-card .stack {
+        margin-top: auto;
+        padding-top: 18px;
+        font-family: var(--mono);
+        font-size: 11px;
+        color: var(--ink-3);
+        letter-spacing: 0.04em;
+        display: flex;
+        flex-wrap: wrap;
+      }
+      .cap-card .stack .sep { color: var(--ink-3); margin: 0 4px; }
+
+      /* ── Education + Posture ───────────────────────────────────── */
+      .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: var(--grid-gap); }
+      .edu-card {
+        border-top: 1px solid var(--rule);
+        padding: 18px 0;
+        display: grid;
+        grid-template-columns: 1fr auto;
+        align-items: baseline;
+        gap: 16px;
+      }
+      .edu-card .title { font-size: 17px; font-weight: 500; }
+      .edu-card .sub { font-family: var(--mono); font-size: 12px; color: var(--ink-2); margin-top: 4px; }
+      .edu-card .when { font-family: var(--mono); font-size: 12px; color: var(--ink-3); }
+
+      .quote {
+        font-family: var(--display);
+        font-weight: 300;
+        font-size: clamp(20px, 2vw, 26px);
+        line-height: 1.4;
+        letter-spacing: -0.015em;
+        color: var(--ink);
+        max-width: 36ch;
+        text-wrap: balance;
+        margin: 0;
+      }
+      .quote::before {
+        content: "";
+        display: block;
+        width: 24px;
+        height: 1px;
+        background: var(--ink);
+        margin-bottom: 16px;
+      }
+      .posture-meta {
+        margin-top: 28px;
+        font-family: var(--mono);
+        font-size: 12px;
+        color: var(--ink-2);
+        line-height: 1.7;
+      }
+      .posture-meta .k { color: var(--ink-3); margin-right: 12px; }
+
+      /* ── Contact ───────────────────────────────────────────────── */
+      .contact {
+        padding: clamp(80px, 10vw, 180px) var(--pad-x);
+        border-top: 1px solid var(--rule);
+        background: var(--paper);
+      }
+      .contact .mail {
+        display: block;
+        font-family: var(--display);
+        font-weight: 400;
+        letter-spacing: -0.04em;
+        font-size: clamp(48px, 10vw, 160px);
+        line-height: 0.95;
+        color: var(--ink);
+        transition: color 0.18s;
+      }
+      .contact .mail:hover { color: var(--ink-2); }
+      .contact-row {
+        margin-top: clamp(48px, 6vw, 80px);
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: var(--grid-gap);
+        border-top: 1px solid var(--rule);
+        padding-top: 24px;
+      }
+      .contact-row a {
+        font-family: var(--mono);
+        font-size: 11.5px;
+        color: var(--ink-2);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid var(--rule);
+        padding: 14px 0;
+        letter-spacing: 0.04em;
+        transition: color 0.15s;
+      }
+      .contact-row a .k { color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.14em; }
+      .contact-row a .v { color: var(--ink); }
+      .contact-row a:hover .v { color: var(--ink-2); }
+
+      /* ── Colophon ──────────────────────────────────────────────── */
+      .colophon {
+        padding: 24px var(--pad-x) 28px;
+        font-family: var(--mono);
+        font-size: 11px;
+        color: var(--ink-3);
+        border-top: 1px solid var(--rule);
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+
+      @media (max-width: 860px) {
+        .topbar { flex-wrap: wrap; }
+        .topbar nav { display: none; }
+        .hero-foot { grid-template-columns: 1fr; }
+        .hero-side { align-items: flex-start; text-align: left; }
+        .specimen { grid-template-columns: 1fr 1fr; }
+        .index-pitch, .index-toc { grid-column: span 12; }
+        .work-row { grid-template-columns: 40px 1fr auto; gap: 12px; }
+        .work-row .span, .work-row .place, .work-row .company { display: none; }
+        .work-detail-inner { grid-template-columns: 1fr; padding-left: 48px; }
+        .cap-card { grid-column: span 12; }
+        .two-col { grid-template-columns: 1fr; }
+        .contact-row { grid-template-columns: 1fr 1fr; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <header class="topbar">
+        <div class="brand"><span class="sq"></span>Nic Ford / Frontend</div>
+        <div class="right">
+          <nav id="nav">
+            <a href="#index">Index</a>
+            <a href="#work">Work</a>
+            <a href="#capabilities">Capabilities</a>
+            <a href="#education">Education</a>
+            <a href="#contact">Contact</a>
+          </nav>
+          <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Toggle theme" aria-pressed="false">
+            <span class="glyph" aria-hidden="true"></span>
+            <span class="label">Dark</span>
+          </button>
+        </div>
+      </header>
+
+      <section class="hero">
+        <h1 class="display">
+          <span class="row">Nic Ford,</span>
+          <span class="row">frontend &amp;</span>
+          <span class="row">design-system</span>
+          <span class="row">engineer.</span>
+        </h1>
+        <div class="hero-foot">
+          <p class="lede">
+            Self-taught engineer with over a decade of experience shipping interfaces.
+            Passionate about solving problems by building systems. Built screens for
+            anything from a small businesses to enterprise application. Nothing
+            beats solving a problem once and never having to deal with it again.
+          </p>
+          <div class="hero-side">
+            <div class="big">12+ yrs</div>
+            <div>Boise, Idaho</div>
+            <div>MST · GMT-7</div>
+            <div>Currently · Alter Domus</div>
+          </div>
+        </div>
+        <div class="specimen">
+          <div class="cell"><div class="k">Title</div><div class="v">Frontend Engineer</div></div>
+          <div class="cell"><div class="k">Stack</div><div class="v">React / TS / Next</div></div>
+          <div class="cell"><div class="k">Origin</div><div class="v">Printing Press, 2013</div></div>
+          <div class="cell"><div class="k">Status</div><div class="v">It's complicated</div></div>
+        </div>
+      </section>
+
+      <section class="section" id="index">
+        <div class="section-head">
+          <div class="lhs"><span class="num">§ 00</span><h2>Index</h2></div>
+          <div class="rhs">A → E · five sections</div>
+        </div>
+        <div class="grid12">
+          <p class="index-pitch">
+            Comfortable top to bottom, but happiest near the surface — the parts users
+            actually touch. Most of the work sits between a designer's file and a working
+            interface. Always hunting for patterns worth establishing and tedium worth
+            automating.
+          </p>
+          <ol class="index-toc">
+            <li><span class="n">01</span><a href="#index">Index</a><span class="hint">p. 02</span></li>
+            <li><span class="n">02</span><a href="#work">Work</a><span class="hint">p. 03 / five roles</span></li>
+            <li><span class="n">03</span><a href="#capabilities">Capabilities</a><span class="hint">p. 04 / six areas</span></li>
+            <li><span class="n">04</span><a href="#education">Education</a><span class="hint">p. 05</span></li>
+            <li><span class="n">05</span><a href="#contact">Contact</a><span class="hint">p. 06</span></li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="section" id="work">
+        <div class="section-head">
+          <div class="lhs"><span class="num">§ 03</span><h2>Selected Work</h2></div>
+          <div class="rhs">5 engagements · 2018 →</div>
+        </div>
+        <div class="work-list" id="work-list"></div>
+      </section>
+
+      <section class="section" id="capabilities">
+        <div class="section-head">
+          <div class="lhs"><span class="num">§ 04</span><h2>Capabilities</h2></div>
+          <div class="rhs">6 areas</div>
+        </div>
+        <div class="caps" id="caps"></div>
+      </section>
+
+      <section class="section" id="education">
+        <div class="section-head">
+          <div class="lhs"><span class="num">§ 05</span><h2>Education &amp; Posture</h2></div>
+          <div class="rhs">Where it started</div>
+        </div>
+        <div class="two-col">
+          <div>
+            <div class="eyebrow" style="margin-bottom:12px"><span class="dot">●</span> Formal</div>
+            <div class="edu-card">
+              <div>
+                <div class="title">B.A.S. — Printing Press Technologies</div>
+                <div class="sub">Lewis-Clark State College</div>
+              </div>
+              <div class="when">2009 — 2013</div>
+            </div>
+            <div class="edu-card">
+              <div>
+                <div class="title">Continuing education</div>
+                <div class="sub">Whatever the team is using — and one thing they aren't, yet.</div>
+              </div>
+              <div class="when">ongoing</div>
+            </div>
+          </div>
+          <div>
+            <div class="eyebrow" style="margin-bottom:12px"><span class="dot">●</span> Posture</div>
+            <p class="quote">
+              Built things at five companies, mentored juniors at three, and have yet to be
+              told the design system is finished anywhere.
+            </p>
+            <div class="posture-meta">
+              <div><span class="k">fav stack</span>React · TS · Next.js · Postgres</div>
+              <div><span class="k">currently reading</span>Dragon Masters</div>
+              <div><span class="k">workspace</span>one monitor, one keyboard, lots of windows</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="contact" id="contact">
+        <div class="eyebrow" style="margin-bottom:32px">§ 06 — Contact</div>
+        <a class="mail" href="mailto:nicdford@gmail.com">Reach out</a>
+        <div class="contact-row">
+          <a href="mailto:nicdford@gmail.com"><span class="k">Email</span><span class="v">nicdford@gmail.com →</span></a>
+          <a href="https://www.linkedin.com/in/nicdford" target="_blank" rel="noreferrer"><span class="k">LinkedIn</span><span class="v">/in/nicdford →</span></a>
+          <a href="https://github.com/nicdford" target="_blank" rel="noreferrer"><span class="k">GitHub</span><span class="v">@nicdford →</span></a>
+        </div>
+      </section>
+
+      <footer class="colophon">
+        <div>© <span id="year"></span> Nic Ford</div>
+      </footer>
+    </div>
+
+    <script>
+      const WORK = [
+        {
+          n: "01",
+          role: "Frontend Engineer",
+          company: "Alter Domus",
+          span: "Apr 2023 — Present",
+          place: "Boise, ID · Remote",
+          type: "Full-time",
+          body: "Building the next iteration of fund-administration tooling for a global financial services firm. Day to day this is React + TypeScript inside a large, opinionated codebase — focusing on the shared UI primitives, data-heavy tables, and the long tail of detail that determines whether a workflow is bearable or brutal.",
+          stack: ["React", "TypeScript", "Nest.js", "Express", "AG Grid", "Highcharts", "Embeddable", "Design Systems"],
+        },
+        {
+          n: "02",
+          role: "Software Engineer",
+          company: "DEPT®",
+          span: "Jan 2022 — Feb 2023",
+          place: "Pullman, WA · Remote",
+          type: "Agency",
+          body: "Embedded with a leading spatial-intelligence platform to modernize their mapping interfaces. Migrated legacy maps onto Mapbox, untangled state with MobX, and shipped a faster, more modular front-end on Next.js. Wrote a guest engineering post for DEPT on the tRPC / Prisma / Next.js stack.",
+          stack: ["Next.js", "MobX", "Mapbox", "tRPC", "Prisma"],
+        },
+        {
+          n: "03",
+          role: "Senior Frontend Developer",
+          company: "Schweitzer Engineering Laboratories",
+          span: "Dec 2020 — Dec 2021",
+          place: "Pullman, WA · On-site",
+          type: "Full-time",
+          body: "Led the front-end side of SEL's design team. Moved a sprawling content stack to a more modular footing, established the patterns and conventions that the rest of the team built against, and mentored juniors through their first real component work.",
+          stack: ["React", "TypeScript", "Next.js", "Design Systems", "Git", "Mentorship"],
+        },
+        {
+          n: "04",
+          role: "WordPress Developer",
+          company: "Washington State University",
+          span: "Aug 2019 — Dec 2020",
+          place: "Pullman, WA · On-site",
+          type: "Full-time",
+          body: "Stood up the first version of the WSU Web Design System — a React component library that powered a suite of Gutenberg blocks and a custom WordPress theme used across the university. The kind of project where the documentation is half the deliverable.",
+          stack: ["React", "WordPress", "Gutenberg", "Design Systems"],
+        },
+        {
+          n: "05",
+          role: "Web Developer",
+          company: "Northwest Media",
+          span: "May 2018 — Aug 2019",
+          place: "Lewiston, ID · On-site",
+          type: "Agency",
+          body: "Maintained and shipped roughly eighty client websites — from a one-page shop to fully bespoke applications. The kind of breadth that teaches you to recognize patterns fast, and to be ruthless about what's actually load-bearing.",
+          stack: ["WordPress", "Custom Themes", "Pods", "PHP", "JavaScript", "CSS"],
+        },
+      ];
+
+      const CAPS = [
+        { glyph: "A/01", title: "Interfaces", blurb: "React, TypeScript and the rest of the modern toolbelt — used carefully, not religiously. The work that rewards attention to detail at every scale.", stack: ["React", "TypeScript", "Next.js"] },
+        { glyph: "A/02", title: "Design Systems", blurb: "Three different orgs, three different system rebuilds. Patterns, tokens, primitives, docs — you name it.", stack: ["Tokens", "Primitives", "Docs", "Storybook", "Chromatic", "GH Packages", "CI/CD"] },
+        { glyph: "A/03", title: "Visual + UX", blurb: "Print-shop training, then a decade of looking at screens — pixels can be edited; thousands of misprinted brochures cannot. Type, grid, hierarchy, the unglamorous craft of polish.", stack: ["Type", "Grid", "Motion"] },
+        { glyph: "B/01", title: "Migrations", blurb: "Legacy CMSes to modern stacks, jQuery to React, sprawling state to something a new hire can read on day three.", stack: ["Refactor", "State", "DX"] },
+        { glyph: "B/02", title: "Maps & data", blurb: "Spatial-intelligence work at DEPT: Mapbox, tile pipelines, performance budgets, and making heavy data feel light.", stack: ["Mapbox", "AG Grid", "Highcharts", "Perf", "Viz"] },
+        { glyph: "B/03", title: "Mentorship", blurb: "Most rewarding part of senior work. Code review as teaching, patterns as a shared language, criticism as an opportunity to grow.", stack: ["Review", "Pairing", "Docs"] },
+      ];
+
+      const escape = (s) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+      // Work rows
+      const list = document.getElementById("work-list");
+      list.innerHTML = WORK.map((w, i) => `
+        <div class="work-row${i === 0 ? " is-open" : ""}" data-idx="${i}" role="button" tabindex="0" aria-expanded="${i === 0}">
+          <span class="num">${w.n}</span>
+          <div class="role">${escape(w.role)}</div>
+          <div class="company">${escape(w.company)}</div>
+          <div class="span">${escape(w.span)}</div>
+          <div class="place">${escape(w.place)}</div>
+          <div class="arrow">→</div>
+        </div>
+        <div class="work-detail" data-detail="${i}">
+          <div class="work-detail-inner">
+            <div class="body">${escape(w.body)}</div>
+            <div class="side">
+              <div class="label">Stack</div>
+              <div class="chips">${w.stack.map((s) => `<span class="chip">${escape(s)}</span>`).join("")}</div>
+              <div class="label" style="margin-top:18px">Engagement</div>
+              <div class="engagement">${escape(w.type)}</div>
+            </div>
+          </div>
+        </div>
+      `).join("");
+
+      const setHeights = () => {
+        list.querySelectorAll(".work-detail").forEach((d) => {
+          const open = d.previousElementSibling.classList.contains("is-open");
+          d.style.height = open ? d.firstElementChild.scrollHeight + "px" : "0px";
+        });
+      };
+      setHeights();
+      window.addEventListener("resize", setHeights);
+
+      const toggle = (row) => {
+        const wasOpen = row.classList.contains("is-open");
+        list.querySelectorAll(".work-row.is-open").forEach((r) => {
+          r.classList.remove("is-open");
+          r.setAttribute("aria-expanded", "false");
+        });
+        if (!wasOpen) {
+          row.classList.add("is-open");
+          row.setAttribute("aria-expanded", "true");
+        }
+        setHeights();
+      };
+      list.addEventListener("click", (e) => {
+        const row = e.target.closest(".work-row");
+        if (row) toggle(row);
+      });
+      list.addEventListener("keydown", (e) => {
+        if (e.key !== "Enter" && e.key !== " ") return;
+        const row = e.target.closest(".work-row");
+        if (!row) return;
+        e.preventDefault();
+        toggle(row);
+      });
+
+      // Capabilities
+      document.getElementById("caps").innerHTML = CAPS.map((c) => `
+        <div class="cap-card">
+          <div class="glyph">${escape(c.glyph)}</div>
+          <h3>${escape(c.title)}</h3>
+          <p>${escape(c.blurb)}</p>
+          <div class="stack">${c.stack.map((s, i) => `<span>${escape(s)}${i < c.stack.length - 1 ? '<span class="sep">/</span>' : ""}</span>`).join("")}</div>
+        </div>
+      `).join("");
+
+      // Year
+      document.getElementById("year").textContent = new Date().getFullYear();
+
+      // Theme toggle
+      const toggleBtn = document.getElementById("theme-toggle");
+      const toggleLabel = toggleBtn.querySelector(".label");
+      const syncToggle = () => {
+        const isDark = document.documentElement.getAttribute("data-theme") === "ink";
+        toggleLabel.textContent = isDark ? "Light" : "Dark";
+        toggleBtn.setAttribute("aria-pressed", String(isDark));
+      };
+      syncToggle();
+      toggleBtn.addEventListener("click", () => {
+        const next = document.documentElement.getAttribute("data-theme") === "ink" ? "paper" : "ink";
+        document.documentElement.setAttribute("data-theme", next);
+        localStorage.setItem("theme", next);
+        syncToggle();
+      });
+      // Follow system changes only when the user hasn't picked manually
+      window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", (e) => {
+        if (localStorage.getItem("theme")) return;
+        document.documentElement.setAttribute("data-theme", e.matches ? "ink" : "paper");
+        syncToggle();
+      });
+
+      // Scroll-spy
+      const navLinks = document.querySelectorAll("#nav a");
+      const sectionEls = ["index", "work", "capabilities", "education", "contact"]
+        .map((id) => document.getElementById(id))
+        .filter(Boolean);
+      const io = new IntersectionObserver(
+        (entries) => {
+          const visible = entries
+            .filter((e) => e.isIntersecting)
+            .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+          if (!visible[0]) return;
+          const id = visible[0].target.id;
+          navLinks.forEach((a) => a.classList.toggle("is-active", a.getAttribute("href") === "#" + id));
+        },
+        { rootMargin: "-40% 0px -50% 0px", threshold: [0, 0.25, 0.5, 0.75, 1] }
+      );
+      sectionEls.forEach((el) => io.observe(el));
+    </script>
+  </body>
+</html>
